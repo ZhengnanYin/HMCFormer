@@ -77,7 +77,7 @@ python tools/train.py -opt options/train/HMCFormer/train_HMCFormer_x4.yml
 
 | Scale | LR crop | HR crop | Batch per GPU | Validation datasets | Validation interval |
 | --- | --- | --- | ---: | --- | ---: |
-| ×2 | 64 × 64 | 128 × 128 | 12 | Set5, Set14 | 5,000 |
+| ×2 | 64 × 64 | 128 × 128 | 18 | Set5, Set14 | 5,000 |
 | ×3 | 64 × 64 | 192 × 192 | 18 | Set5, Set14 | 5,000 |
 | ×4 | 64 × 64 | 256 × 256 | 18 | Set5, Set14 | 5,000 |
 
