@@ -17,7 +17,7 @@ datasets:
     use_rot: true
     use_shuffle: true
     num_worker_per_gpu: 4
-    batch_size_per_gpu: 12
+    batch_size_per_gpu: 18
     dataset_enlarge_ratio: 100
     prefetch_mode: null
   val:
@@ -25,6 +25,13 @@ datasets:
     type: PairedImageDataset
     dataroot_gt: datasets/Set5/GTmod12
     dataroot_lq: datasets/Set5/LRbicx2
+    io_backend:
+      type: disk
+  val_2:
+    name: Set14
+    type: PairedImageDataset
+    dataroot_gt: datasets/Set14/GTmod12
+    dataroot_lq: datasets/Set14/LRbicx2
     io_backend:
       type: disk
 network_g:
@@ -82,7 +89,7 @@ train:
     type: L1Loss
     reduction: mean
 val:
-  val_freq: 1000
+  val_freq: 5000
   save_img: false
   metrics:
     psnr:

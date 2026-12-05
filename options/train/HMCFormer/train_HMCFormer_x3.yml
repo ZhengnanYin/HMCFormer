@@ -64,8 +64,9 @@ network_g:
   upsampler: pixelshuffledirect
   resi_connection: 1conv
 path:
-  pretrain_network_g: null
-  strict_load_g: true
+  pretrain_network_g: experiments/pretrained_models/HMCFormer_x2.pth
+  param_key_g: params
+  strict_load_g: false  # BasicSR skips the scale-specific reconstruction weights.
   resume_state: null
 train:
   optim_g:

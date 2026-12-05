@@ -63,7 +63,7 @@ PYCODE
 
 ## Data and checkpoints
 
-See the [dataset layout](datasets/README.md) for training and validation paths and the [checkpoint guide](experiments/pretrained_models/README.md) for loading same-scale weights.
+See the [dataset layout](datasets/README.md) for training and validation paths and the [checkpoint guide](experiments/pretrained_models/README.md) for the released ×2 weights and cross-scale initialization.
 
 ## Training
 
@@ -81,7 +81,7 @@ python tools/train.py -opt options/train/HMCFormer/train_HMCFormer_x4.yml
 | ×3 | 64 × 64 | 192 × 192 | 18 | Set5, Set14 | 5,000 |
 | ×4 | 64 × 64 | 256 × 256 | 18 | Set5, Set14 | 5,000 |
 
-All three release configurations train from scratch for 500,000 iterations with L1 loss and AdamW. The initial learning rate is 0.0005 and halves at 250k, 400k, 450k and 475k iterations. Validation reports Y-channel PSNR and SSIM after cropping a border equal to the upscale factor. The original ×3 project configuration referenced a local initialization checkpoint, and the original ×4 configuration resumed a local training state. Both paths are cleared in this release.
+The ×2 configuration trains from scratch. The ×3 and ×4 configurations initialize matching tensors from [the released ×2 checkpoint](experiments/pretrained_models/HMCFormer_x2.pth) and train their scale-specific reconstruction heads from random initialization. All three configurations use 500,000 iterations, L1 loss and AdamW. The initial learning rate is 0.0005 and halves at 250k, 400k, 450k and 475k iterations. Validation reports Y-channel PSNR and SSIM after cropping a border equal to the upscale factor.
 
 ## Acknowledgments
 
