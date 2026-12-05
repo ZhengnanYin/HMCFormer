@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+tb_logger/
+datasets/*
+!datasets/README.md
+experiments/*
+!experiments/pretrained_models/
+experiments/pretrained_models/*
+!experiments/pretrained_models/README.md

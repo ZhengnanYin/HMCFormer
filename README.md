@@ -4,61 +4,75 @@ PyTorch implementation of **HMCFormer: An Efficient Hybrid Mamba-Cross Transform
 
 HMCFormer uses local Transformer features to condition a Mamba state update before scanning. Windowed cross-attention then retrieves the propagated features. This release includes the main model and single-GPU BasicSR training configurations for ×2, ×3 and ×4 bicubic super-resolution.
 
+## Architecture
+
+[![HMCFormer overall architecture](assets/overall_arch.png)](assets/overall_arch.pdf)
+
+The Transformer and Mamba streams exchange features within each hybrid stage. Select a figure to open its full-resolution PDF.
+
+<details>
+<summary>Block architecture and cross-attention retrieval</summary>
+
+[![Block architecture and cross-attention retrieval](assets/arch_detail.png)](assets/arch_detail.pdf)
+
+</details>
+
+<details>
+<summary>Lightweight Mamba (LiM) scan</summary>
+
+[![LiM channel split and reverse scan](assets/lim.png)](assets/lim.pdf)
+
+</details>
+
+<details>
+<summary>Local attribution maps</summary>
+
+[![Local attribution maps comparing HMCFormer with four SR baselines](assets/lam.png)](assets/lam.pdf)
+
+</details>
+
 ## Setup
 
-Use a Linux environment with an NVIDIA GPU, CUDA-enabled PyTorch and a matching torchvision build. Run these commands from a directory that will contain both repositories.
+Run from a Linux machine with an NVIDIA GPU. The following is a reference environment for CUDA 11.8. The Mamba selective-scan extension needs a compatible PyTorch/CUDA binary or a matching local CUDA toolkit with `nvcc` for compilation.
 
 ```bash
 git clone https://github.com/ZhengnanYin/HMCFormer.git
-git clone https://github.com/XPixelGroup/BasicSR.git
-cp HMCFormer/basicsr/archs/hmcformer_main_arch.py BasicSR/basicsr/archs/
-mkdir -p BasicSR/options/train
-cp -r HMCFormer/options/train/HMCFormer BasicSR/options/train/
-cd BasicSR
-python -m pip install -e .
-python -m pip install timm einops lmdb tensorboard
-python -m pip install mamba-ssm --no-build-isolation
+cd HMCFormer
+conda env create -f environment.yaml
+conda activate hmcformer
+python -m pip install -r requirements.txt
+python -m pip install --no-build-isolation mamba-ssm==1.2.2
+python -m pip install --no-deps -e .
 ```
 
-The Mamba selective-scan extension must support the installed PyTorch and CUDA versions. To check registration and the ×2 forward pass before training, run this from the BasicSR root.
+Check model registration and ×2 inference before starting a long run.
 
 ```bash
-python - <<'PY'
+python - <<'PYCODE'
 import torch
 from basicsr.archs import build_network
+import hmcformer_main_arch
 
 model = build_network(dict(type='HMCFormer', upscale=2)).cuda().eval()
 with torch.inference_mode():
     sr = model(torch.zeros(1, 3, 64, 64, device='cuda'))
 assert sr.shape == (1, 3, 128, 128)
 print('Output shape:', tuple(sr.shape))
-PY
+PYCODE
 ```
 
-## Data
+## Data and checkpoints
 
-Prepare matching DIV2K HR and bicubic LR training patches in BasicSR LMDB format. Put each scale's LR patches in a separate database. HR and LR databases must use matching sample keys. The YAML files expect the following paths relative to the BasicSR root.
-
-```text
-datasets/
-  DIV2K_HR_sub_480.lmdb/
-  DIV2K_X2_sub_480.lmdb/
-  DIV2K_X3_sub_480.lmdb/
-  DIV2K_X4_sub_480.lmdb/
-  Set5/{GTmod12,LRbicx2,LRbicx3,LRbicx4}/
-  Set14/{GTmod12,LRbicx3,LRbicx4}/
-```
-
-For disk-based validation, use matching filenames for each HR/LR pair or set the dataset's filename template to match your naming scheme. To use existing datasets elsewhere, edit the corresponding `dataroot_gt` and `dataroot_lq` entries.
+See the [dataset layout](datasets/README.md) for training and validation paths and the [checkpoint guide](experiments/pretrained_models/README.md) for loading same-scale weights.
 
 ## Training
 
-From the BasicSR root, run the command for the desired scale.
+From the HMCFormer root, run the command for the desired scale.
 
 ```bash
-python basicsr/train.py -opt options/train/HMCFormer/train_HMCFormer_x2.yml
-python basicsr/train.py -opt options/train/HMCFormer/train_HMCFormer_x3.yml
-python basicsr/train.py -opt options/train/HMCFormer/train_HMCFormer_x4.yml
+python tools/train.py -opt options/train/HMCFormer/train_HMCFormer_x2.yml
+python tools/train.py -opt options/train/HMCFormer/train_HMCFormer_x3.yml
+python tools/train.py -opt options/train/HMCFormer/train_HMCFormer_x4.yml
 ```
 
 | Scale | LR crop | HR crop | Batch per GPU | Validation datasets | Validation interval |
@@ -72,3 +86,7 @@ All three release configurations train from scratch for 500,000 iterations with 
 ## Acknowledgments
 
 The training pipeline uses [BasicSR](https://github.com/XPixelGroup/BasicSR). The selective-scan kernel is provided by [Mamba](https://github.com/state-spaces/mamba).
+
+## License
+
+The HMCFormer code and training configurations are released under the [MIT License](LICENSE). Third-party dependencies and datasets retain their respective licenses.
