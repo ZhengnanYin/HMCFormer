@@ -77,9 +77,9 @@ python tools/train.py -opt options/train/HMCFormer/train_HMCFormer_x4.yml
 
 | Scale | LR crop | HR crop | Batch per GPU | Validation datasets | Validation interval |
 | --- | --- | --- | ---: | --- | ---: |
-| ×2 | 64 × 64 | 128 × 128 | 12 | Set5 | 1,000 |
+| ×2 | 64 × 64 | 128 × 128 | 12 | Set5, Set14 | 5,000 |
 | ×3 | 64 × 64 | 192 × 192 | 18 | Set5, Set14 | 5,000 |
-| ×4 | 64 × 64 | 256 × 256 | 18 | Set5, Set14 | 1,000 |
+| ×4 | 64 × 64 | 256 × 256 | 18 | Set5, Set14 | 5,000 |
 
 All three release configurations train from scratch for 500,000 iterations with L1 loss and AdamW. The initial learning rate is 0.0005 and halves at 250k, 400k, 450k and 475k iterations. Validation reports Y-channel PSNR and SSIM after cropping a border equal to the upscale factor. The original ×3 project configuration referenced a local initialization checkpoint, and the original ×4 configuration resumed a local training state. Both paths are cleared in this release.
 
